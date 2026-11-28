@@ -97,7 +97,9 @@ hr{border:0;border-top:1px solid var(--line);margin:36px 0 0}
     <input id="prob" type="text" maxlength="140" placeholder="Customers call back about the same billing issue">
     <div class="hint" id="probHint"></div>
     <div class="row" style="margin-top:12px"><span class="sub" style="font-size:14px">Start from:</span><span class="samples" id="samples"></span></div>
-    <div class="row" id="fromFish" style="margin-top:8px" hidden><span class="sub" style="font-size:14px">Or a suspect from your fishbone:</span><span class="samples" id="fishList"></span></div>
+    <div class="row" style="margin-top:8px"><button class="linkbtn" id="fishBtn" style="padding-left:0">Use a suspect from my Fishbone Maker</button><span class="sub" style="font-size:13px">(looks only in this browser)</span></div>
+    <div class="row" id="fromFish" style="margin-top:6px" hidden><span class="samples" id="fishList"></span></div>
+    <div class="sub" id="fishMsg" style="font-size:14px;margin-top:4px" role="status"></div>
   </section>
 
   <section>
@@ -206,14 +208,20 @@ function confirmReplace(b,label){
 $('samples').innerHTML=Object.keys(SAMPLES).map(k=>`<button class="btn" data-s="${esc(k)}">${esc(k)}</button>`).join('');
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(!confirmReplace(b,b.dataset.s))return;st=fromSample(SAMPLES[b.dataset.s]);save();renderAll();say('Loaded '+b.dataset.s);});
 
-// If the Fishbone Maker on this same site has suspects saved in this browser, offer them as starting points
+// Only when the visitor presses the button: look for Fishbone Maker suspects saved in this same browser.
+// Nothing is read from their device until they ask, and nothing ever leaves it.
 function fishSuspects(){
   try{const x=JSON.parse(localStorage.getItem(FISH_KEY)||'null');if(!x||!Array.isArray(x.cats))return [];
     return x.cats.flatMap(c=>Array.isArray(c.causes)?c.causes.filter(k=>k&&k.sus&&typeof k.text==='string'&&k.text.trim()).map(k=>k.text.trim().slice(0,140)):[]).slice(0,6);
   }catch(e){return [];}
 }
-function renderFish(){
-  const s=fishSuspects();$('fromFish').hidden=!s.length;
+$('fishBtn').onclick=()=>{
+  const s=fishSuspects();
+  $('fishMsg').textContent=s.length?`Found ${s.length} suspect${s.length>1?'s':''}. Pick one to start from:`:'No fishbone suspects found in this browser. Mark some with "Suspect" in the Fishbone Maker first.';
+  renderFish(s);
+};
+function renderFish(s){
+  $('fromFish').hidden=!s.length;
   $('fishList').innerHTML=s.map((t,i)=>`<button class="btn" data-f="${i}">${esc(cut(t,40))}</button>`).join('');
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const t=s[+b.dataset.f];if(!confirmReplace(b,cut(t,40)))return;
     st={problem:t,whys:[{a:'',ev:false}],checks:{}};save();renderAll();say('Started from a fishbone suspect');$('w0').focus();});
@@ -319,7 +327,7 @@ function renderResult(){
 function renderAll(){
   if(document.activeElement!==$('prob'))$('prob').value=st.problem;
   $('probHint').textContent=probHint(st.problem);
-  renderWhys();renderChecks();renderResult();renderFish();
+  renderWhys();renderChecks();renderResult();
 }
 $('prob').oninput=e=>{st.problem=e.target.value;save();$('probHint').textContent=probHint(st.problem);if($('q0'))$('q0').innerHTML=question(0);renderResult();};
 $('clear').onclick=e=>{const b=e.target;

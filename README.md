@@ -8,7 +8,7 @@ A guided 5 Whys: start with a problem, ask "why?" one step at a time, and get ge
 
 ## What it does
 
-- **Step 1:** describe the problem as a fact. You can start from an example, a blank page, or a suspect you highlighted in the [Fishbone Maker](https://mizsashagunn.github.io/fishbone-maker/).
+- **Step 1:** describe the problem as a fact. You can start from an example, a blank page, or (with one click) a suspect you highlighted in the [Fishbone Maker](https://mizsashagunn.github.io/fishbone-maker/).
 - **Step 2:** each answer becomes the next "why?" question. Mark answers **Checked with data** once you've confirmed them, so guesses stay visible.
 - **Coaching tips** appear as you type, for example when an answer blames a person ("human error" is never a root cause), names a vague category like "training", or repeats the step above.
 - **Step 3:** test the last answer with three questions. Would fixing it stop the problem? Can you change it? Does it point to a process, not a person?
@@ -25,7 +25,7 @@ The style is clean and focused, matching the other quality tools: gray for the s
 
 ## Privacy
 
-Your answers are saved only in your own browser (local storage), so they're still there when you come back. They're never sent anywhere. If you've used the Fishbone Maker in the same browser, this page reads your suspects from your browser to offer them as starting points. That also happens only on your device. The page has no account, cookies, analytics or tracking, loads nothing from other websites, and uses your device's built-in font. **Start over and erase it**, at the bottom of the page, deletes your saved answers.
+Your answers are saved only in your own browser (local storage), so they're still there when you come back. They're never sent anywhere. If you press **Use a suspect from my Fishbone Maker**, the page looks for suspects you marked in the Fishbone Maker in the same browser. It reads nothing until you press that button, and that also happens only on your device. The page has no account, cookies, analytics or tracking, loads nothing from other websites, and uses your device's built-in font. **Start over and erase it**, at the bottom of the page, deletes your saved answers.
 
 The live site is hosted on GitHub Pages. GitHub may log visitors' IP addresses for security. See the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
