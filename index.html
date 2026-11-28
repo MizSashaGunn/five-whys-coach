@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5 Whys Coach</title>
+<meta name="description" content="A guided 5 Whys: ask why, one step at a time, with coaching tips, until you reach a root cause you can act on.">
+<style>
+/* Same look as the other quality tools: gray for context, colour only where the eye should go.
+   Teal = the tool itself and coaching tips. Blue = the root cause. */
+:root{
+  --bg:#ffffff; --ink:#1f2933; --ink2:#52606d; --ink3:#5a6673; --line:#e4e7eb; --soft:#f5f7fa;
+  --ctx:#a7b1bc;
+  --teal:#0b6e72; --teal-bg:#e2f3f2;
+  --blue:#1756a9; --blue-bg:#e6eefa;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10181d; --ink:#e6edf1; --ink2:#aab7c2; --ink3:#8e9ba6; --line:#26343d; --soft:#16222a;
+  --ctx:#5f6d79;
+  --teal:#4fc4bd; --teal-bg:#123232;
+  --blue:#7cb1ff; --blue-bg:#172a45; color-scheme:dark;}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font)}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;font-weight:700}
+h2{font-size:18px;margin:0 0 10px;font-weight:700}
+.sub{color:var(--ink2);font-size:15px}
+.step{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+section{margin-top:36px}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:44px}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:600}
+.btn.primary:hover{opacity:.9;color:var(--bg)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--ink3)}
+.btn.quiet:hover{border-color:var(--line);color:var(--teal)}
+.btn[aria-pressed="true"].ev{color:var(--teal);font-weight:700}
+.linkbtn{font:inherit;font-size:14px;background:none;border:0;color:var(--teal);text-decoration:underline;cursor:pointer;padding:4px 2px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{color:var(--ink2);font-size:14px;margin-top:10px;padding-left:12px;border-left:3px solid var(--teal)}
+.hint{color:var(--teal);font-size:14px;margin-top:6px;padding-left:12px;border-left:3px solid var(--teal)}
+.hint:empty{display:none}
+.samples{display:flex;flex-wrap:wrap;gap:6px}
+.why{position:relative;padding:14px 0 14px 46px;border-left:2px solid var(--line);margin-left:15px}
+.why:last-child{border-left-color:transparent}
+.why .badge{position:absolute;left:-16px;top:12px;width:30px;height:30px;border-radius:15px;background:var(--soft);border:2px solid var(--ctx);color:var(--ink2);font-weight:700;font-size:13px;text-align:center;line-height:26px}
+.why.root .badge{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.why .q{font-size:15px;color:var(--ink2);margin-bottom:6px}
+.why .q b{color:var(--ink)}
+.why.root textarea{border-color:var(--blue)}
+.why .tools{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.checks{display:grid;gap:12px;margin-top:6px}
+.check{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px}
+.check span.qq{flex:1;min-width:240px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;border:0;background:var(--bg);color:var(--ink2);padding:6px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--teal);color:var(--bg);font-weight:700}
+.takeaway{font-size:22px;line-height:1.3;font-weight:700;margin:0 0 6px}
+.takeaway.flag{color:var(--blue)}
+.key{font-size:14px;color:var(--ink2);margin:0 0 10px}
+.k-ctx{color:var(--ink3);font-weight:700}.k-blue{color:var(--blue);font-weight:700}
+/* The finished chain, read top to bottom */
+ol.chain{list-style:none;margin:14px 0 0;padding:0}
+ol.chain li{position:relative;padding:8px 12px 8px 14px;margin-left:10px;border-left:3px solid var(--ctx);color:var(--ink2)}
+ol.chain li.problem{border-left-color:var(--ink3);color:var(--ink);font-weight:700}
+ol.chain li.root{border-left-color:var(--blue);color:var(--blue);font-weight:700;background:var(--blue-bg)}
+ol.chain li.arrow{border-left:0;font-size:12px;color:var(--ink3);margin:0 0 0 14px;padding:2px 0}
+ol.chain .tag{font-size:12px;font-weight:400;color:var(--ink3);margin-left:6px}
+ol.chain .tag.ok{color:var(--teal);font-weight:700}
+.readback{margin-top:10px;font-size:15px;color:var(--ink2)}
+.readback li{margin:4px 0}
+.readback b{color:var(--ink)}
+details summary{cursor:pointer;font-weight:700;color:var(--teal)}
+details .sub li,details .sub p{margin:8px 0}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0 0}
+.err{color:var(--blue);font-weight:600;font-size:14px;min-height:1em;margin-top:4px}
+.foot{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink3);font-size:13px;text-align:center;line-height:1.6}
+.foot a,.sub a,.note a{color:var(--teal)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>5 Whys Coach</h1>
+  <div class="sub">Start with a problem and ask "why?" one step at a time, until you reach a root cause you can actually fix. Tips appear as you go.</div>
+
+  <section>
+    <div class="step">Step 1</div>
+    <h2>What's the problem?</h2>
+    <label for="prob">Describe what happened, as a fact. Say where and how much if you can.</label>
+    <input id="prob" type="text" maxlength="140" placeholder="Customers call back about the same billing issue">
+    <div class="hint" id="probHint"></div>
+    <div class="row" style="margin-top:12px"><span class="sub" style="font-size:14px">Start from:</span><span class="samples" id="samples"></span></div>
+    <div class="row" id="fromFish" style="margin-top:8px" hidden><span class="sub" style="font-size:14px">Or a suspect from your fishbone:</span><span class="samples" id="fishList"></span></div>
+  </section>
+
+  <section>
+    <div class="step">Step 2</div>
+    <h2>Ask why, then ask again</h2>
+    <div class="sub" style="font-size:14px">Each answer becomes the next question. Usually it takes about five, but stop when you reach something you can act on. Press "Checked with data" when you've confirmed an answer, not just guessed it.</div>
+    <div id="whys" style="margin-top:16px"></div>
+    <div class="row" style="margin-top:6px;margin-left:15px"><button class="btn" id="addWhy">Ask why again</button><span class="err" id="whyErr" role="alert"></span></div>
+  </section>
+
+  <section>
+    <div class="step">Step 3</div>
+    <h2>Is it really the root cause?</h2>
+    <div class="sub" style="font-size:14px">Test your last answer against three questions.</div>
+    <div class="checks" id="checks"></div>
+  </section>
+
+  <hr>
+  <section style="margin-top:28px">
+    <div class="step">Your result</div>
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div style="flex:1;min-width:260px">
+        <p class="takeaway" id="takeaway"></p>
+        <p class="key" id="key"></p>
+      </div>
+      <div class="row" style="gap:14px"><button class="linkbtn" id="png">Download as a picture</button><button class="linkbtn" id="txt">Download as text</button></div>
+    </div>
+    <ol class="chain" id="chain"></ol>
+    <div id="readbackBox"></div>
+    <p class="note">Found more than one possible cause? Run a separate 5 Whys for each, or map them all in the <a href="../fishbone-maker/">Fishbone Maker</a>. Once you've made a fix, track the numbers in the <a href="../control-chart-playground/">Control Chart Playground</a> to see whether it worked.</p>
+  </section>
+
+  <section>
+    <details>
+      <summary>How to run a good 5 Whys</summary>
+      <div class="sub">
+        <ol>
+          <li><b>Start from a fact.</b> "Callbacks rose from 8% to 14% in March" beats "customers are unhappy".</li>
+          <li><b>Ask about systems, not people.</b> "Human error" is never the root cause. Ask what made the mistake easy to make, or hard to catch. Leave people's names out.</li>
+          <li><b>Five is a guideline, not a rule.</b> Stop when you reach a cause you can control and that would stop the problem if fixed. Sometimes that's three whys, sometimes seven.</li>
+          <li><b>Check each answer.</b> A chain built on guesses can lead you to fix the wrong thing. Look at the data, the process, or the place where it happens.</li>
+          <li><b>Read it back.</b> Go from the root cause up to the problem, saying "so" between each step. If a "so" sounds wrong, that link is weak.</li>
+          <li><b>One chain per cause.</b> Real problems often have several causes. Follow each one separately instead of forcing them into one line.</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <p>Your answers are saved only in this browser on this device, so you can come back to them. They're never sent anywhere: no account, no cookies, no analytics, no tracking. On a shared computer, erase them when you're done. <button class="btn" id="clear" style="font-size:12px;padding:2px 8px">Start over and erase it</button></p>
+    <p>The site is hosted on GitHub Pages, and GitHub may log visitors' IP addresses for security. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub Privacy Statement</a>.</p>
+    <p>A learning tool. Check important decisions with your team and your data.</p>
+    <p>Made by Sasha Gunn · Built with Claude · MIT License</p>
+  </footer>
+</div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+const KEY='five-whys-v1',FISH_KEY='fishbone-maker-v1',MAX_WHYS=7;
+const CHECKS=[
+  ['fix','If you fixed this, would the problem stop, or at least shrink a lot?'],
+  ['control','Is it something your team or organisation can change?'],
+  ['process','Does it point to a process, tool or rule, not to a person?']];
+const SAMPLES={
+  'Service callbacks':{problem:'Customers call back about the same billing issue',whys:[
+    ['The first call ends before the issue is fixed',true],
+    ['Agents close the call once a refund is requested, before it is approved',true],
+    ['Refunds need a supervisor to approve, and approvals take up to two days',true],
+    ['Every refund needs a supervisor, even small ones, under the current policy',false]],checks:{fix:'yes',control:'yes',process:'yes'}},
+  'Late monthly report':{problem:'The monthly sales report goes out 3 to 5 days late',whys:[
+    ['The numbers are not ready until the 5th of the month',true],
+    ['Two regions send their spreadsheets late',true],
+    ['Their spreadsheets have to be fixed by hand before they can be combined',false]],checks:{fix:'unsure',control:'yes',process:'yes'}},
+  'Blank':{problem:'',whys:[['',false]],checks:{}}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const say=t=>{$('live').textContent=t;};
+// Lower-case the first letter mid-sentence, but leave words like "QA" or "IT" alone
+const lower=s=>/^[A-Z][a-z]/.test(s)?s[0].toLowerCase()+s.slice(1):s;
+const cut=(s,n)=>{s=String(s).trim();return s.length>n?s.slice(0,n-1)+'…':s;};
+const fromSample=s=>({problem:s.problem,whys:s.whys.map(([a,ev])=>({a,ev})),checks:{...s.checks}});
+
+// Load what was saved in this browser, checking its shape so a broken save can't break the page
+function load(){
+  try{const x=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(x&&typeof x.problem==='string'&&Array.isArray(x.whys)&&x.whys.length>=1&&x.whys.length<=MAX_WHYS&&x.whys.every(w=>w&&typeof w.a==='string')){
+      const ck={};CHECKS.forEach(([k])=>{const v=x.checks&&x.checks[k];if(['yes','no','unsure'].includes(v))ck[k]=v;});
+      return {problem:x.problem.slice(0,140),whys:x.whys.map(w=>({a:w.a.slice(0,240),ev:!!w.ev})),checks:ck};}
+  }catch(e){}
+  return fromSample(SAMPLES['Service callbacks']);
+}
+let st=load(),saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}},250);}
+const hasWork=()=>st.problem.trim()||st.whys.some(w=>w.a.trim());
+
+// Ask before replacing someone's work: the first click arms the button, the second replaces
+function confirmReplace(b,label){
+  if(!hasWork())return true;
+  if(b.dataset.armed){delete b.dataset.armed;b.textContent=label;return true;}
+  document.querySelectorAll('[data-armed]').forEach(x=>{delete x.dataset.armed;x.textContent=x.dataset.label;});
+  b.dataset.armed='1';b.dataset.label=label;b.textContent='Replace your answers? Click again';
+  setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent=label;}},5000);
+  return false;
+}
+$('samples').innerHTML=Object.keys(SAMPLES).map(k=>`<button class="btn" data-s="${esc(k)}">${esc(k)}</button>`).join('');
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(!confirmReplace(b,b.dataset.s))return;st=fromSample(SAMPLES[b.dataset.s]);save();renderAll();say('Loaded '+b.dataset.s);});
+
+// If the Fishbone Maker on this same site has suspects saved in this browser, offer them as starting points
+function fishSuspects(){
+  try{const x=JSON.parse(localStorage.getItem(FISH_KEY)||'null');if(!x||!Array.isArray(x.cats))return [];
+    return x.cats.flatMap(c=>Array.isArray(c.causes)?c.causes.filter(k=>k&&k.sus&&typeof k.text==='string'&&k.text.trim()).map(k=>k.text.trim().slice(0,140)):[]).slice(0,6);
+  }catch(e){return [];}
+}
+function renderFish(){
+  const s=fishSuspects();$('fromFish').hidden=!s.length;
+  $('fishList').innerHTML=s.map((t,i)=>`<button class="btn" data-f="${i}">${esc(cut(t,40))}</button>`).join('');
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const t=s[+b.dataset.f];if(!confirmReplace(b,cut(t,40)))return;
+    st={problem:t,whys:[{a:'',ev:false}],checks:{}};save();renderAll();say('Started from a fishbone suspect');$('w0').focus();});
+}
+
+// ----- Coaching: gentle nudges based on what was typed -----
+const BLAME=/\b(lazy|careless|stupid|incompetent|idiot|useless|didn'?t care|doesn'?t care|don'?t care|bad attitude|human error|forgot|forgets|forgetful|their fault|his fault|her fault|not paying attention|sloppy|can'?t be bothered)\b/i;
+const VAGUE=/^(a |the )?(lack of |poor |bad |no )?(communication|training|management|resources|time|people|culture|process|staff|staffing|budget|money|systems?|tools?|leadership|motivation)\.?$/i;
+function hint(text,prev){
+  const t=text.trim();if(!t)return '';
+  if(BLAME.test(t))return 'That describes a person, not a cause. Ask why the system let it happen: what made it easy to slip, or hard to do right?';
+  if(VAGUE.test(t))return 'That\'s a category, not a cause. What exactly about it? Which step, which tool, which rule?';
+  if(prev&&t.toLowerCase()===prev.trim().toLowerCase())return 'This repeats the answer above. Try asking why from a different angle.';
+  if(t.split(/\s+/).length<3)return 'Add a little more detail, so the next "why" has something to work with.';
+  return '';
+}
+function probHint(t){
+  t=t.trim();if(!t)return '';
+  if(BLAME.test(t))return 'Describe what happened, not who to blame. For example: "Orders shipped to the wrong address 12 times in May."';
+  if(/^(why|how)\b/i.test(t))return 'Write the problem as a statement, not a question. The whys come next.';
+  if(t.split(/\s+/).length<4)return 'A little more detail helps: what happened, where, and how often?';
+  return '';
+}
+
+// ----- Step 2: the chain of whys -----
+const lastIdx=()=>{for(let i=st.whys.length-1;i>=0;i--)if(st.whys[i].a.trim())return i;return -1;};
+function question(i){
+  const prev=i===0?st.problem:st.whys[i-1].a;
+  return prev.trim()?`Why ${i===0?'does this happen':'is that'}: <b>"${esc(cut(prev,110))}"</b>?`:(i===0?'Why does the problem happen? (Describe it in step 1 first.)':'Why? (Answer the one above first.)');
+}
+function renderWhys(){
+  const el=$('whys'),fk=document.activeElement&&document.activeElement.id,root=lastIdx();
+  el.innerHTML=st.whys.map((w,i)=>`<div class="why${i===root?' root':''}">
+    <span class="badge" aria-hidden="true">${i+1}</span>
+    <div class="q" id="q${i}">${question(i)}</div>
+    <textarea id="w${i}" rows="2" maxlength="240" aria-labelledby="q${i}" aria-describedby="h${i}" placeholder="Because...">${esc(w.a)}</textarea>
+    <div class="hint" id="h${i}">${esc(hint(w.a,i?st.whys[i-1].a:st.problem))}</div>
+    <div class="tools"><button class="btn quiet ev" aria-pressed="${w.ev}" data-ev="${i}">${w.ev?'✓ Checked with data':'Checked with data?'}</button>
+    ${st.whys.length>1?`<button class="btn quiet" data-delw="${i}" aria-label="Remove why ${i+1}">Remove</button>`:''}</div></div>`).join('');
+  el.querySelectorAll('textarea').forEach(t=>t.oninput=()=>{const i=+t.id.slice(1);st.whys[i].a=t.value;save();
+    $('h'+i).textContent=hint(t.value,i?st.whys[i-1].a:st.problem);
+    if(st.whys[i+1])$('q'+(i+1)).innerHTML=question(i+1);
+    // Which step is the root (blue) can change as you type
+    el.querySelectorAll('.why').forEach((d,j)=>d.classList.toggle('root',j===lastIdx()));
+    renderResult();});
+  el.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{const w=st.whys[+b.dataset.ev];w.ev=!w.ev;save();renderAll();say(w.ev?'Marked as checked with data':'Marked as a guess');const n=document.querySelector(`[data-ev="${b.dataset.ev}"]`);if(n)n.focus();});
+  el.querySelectorAll('[data-delw]').forEach(b=>b.onclick=()=>{const i=+b.dataset.delw;st.whys.splice(i,1);save();renderAll();say('Why '+(i+1)+' removed');const n=$('w'+Math.max(0,i-1));if(n)n.focus();});
+  if(fk&&/^w\d+$/.test(fk)&&$(fk))$(fk).focus();
+}
+$('addWhy').onclick=()=>{
+  const er=$('whyErr');er.textContent='';
+  const last=st.whys[st.whys.length-1];
+  if(!last.a.trim()){er.textContent='Answer the last why first.';$('w'+(st.whys.length-1)).focus();return;}
+  if(st.whys.length>=MAX_WHYS){er.textContent=`That's ${MAX_WHYS} whys. If you still haven't reached something you can act on, the problem may have several causes. Try a fishbone.`;return;}
+  st.whys.push({a:'',ev:false});save();renderAll();$('w'+(st.whys.length-1)).focus();say('Why '+st.whys.length+' added');
+};
+
+// ----- Step 3: root cause checks -----
+function renderChecks(){
+  $('checks').innerHTML=CHECKS.map(([k,q])=>`<div class="check" role="group" aria-label="${esc(q)}"><span class="qq">${esc(q)}</span>
+    <span class="seg">${[['yes','Yes'],['unsure','Not sure'],['no','No']].map(([v,l])=>`<button aria-pressed="${st.checks[k]===v}" data-ck="${k}" data-v="${v}">${l}</button>`).join('')}</span></div>`).join('');
+  document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{const k=b.dataset.ck,v=b.dataset.v;st.checks[k]=st.checks[k]===v?undefined:v;if(!st.checks[k])delete st.checks[k];save();renderChecks();renderResult();
+    const n=document.querySelector(`[data-ck="${k}"][data-v="${v}"]`);if(n)n.focus();});
+}
+
+// ----- Result: headline, chain, read-back -----
+function verdict(){
+  const r=lastIdx(),root=r>=0?st.whys[r].a.trim():'';
+  if(!st.problem.trim())return {t:'Start by describing the problem in step 1',flag:false,root:''};
+  if(!root)return {t:'Ask the first "why" in step 2',flag:false,root:''};
+  const c=st.checks,no=CHECKS.filter(([k])=>c[k]==='no').map(([k])=>k);
+  if(no.length){
+    const why={fix:'fixing it wouldn\'t stop the problem',control:'it\'s outside your control',process:'it points at a person, not a process'};
+    return {t:`Not the root cause yet: ${why[no[0]]}. Ask why again.`,flag:false,root};
+  }
+  // Only call it "the" root cause once every link has been checked, not guessed
+  const guessed=st.whys.slice(0,r+1).some(w=>w.a.trim()&&!w.ev);
+  if(CHECKS.every(([k])=>c[k]==='yes'))return {t:`${guessed?'Likely root cause':'Root cause'}: ${cut(root,120)}`,flag:true,root,done:true};
+  return {t:`Possible root cause: ${cut(root,120)}`,flag:true,root};
+}
+function renderResult(){
+  const v=verdict(),T=$('takeaway'),r=lastIdx();
+  T.textContent=v.t;T.className='takeaway'+(v.flag?' flag':'');
+  const steps=st.whys.slice(0,r+1),guesses=steps.filter(w=>w.a.trim()&&!w.ev).length;
+  let k='';
+  if(v.done)k='Next: design a fix for it, then track the numbers to see whether the problem shrinks.';
+  else if(v.flag)k='Answer the three questions in step 3 to confirm it.';
+  if(r>=0&&guesses)k+=`${k?' ':''}${guesses===steps.length?'Every link is':guesses+' link'+(guesses>1?'s are':' is')} still a guess. Check ${guesses>1?'them':'it'} with data before you act.`;
+  $('key').innerHTML=esc(k);
+  // The chain, top to bottom: gray for the steps, blue for the root cause
+  const items=[];
+  if(st.problem.trim())items.push(`<li class="problem">${esc(st.problem.trim())}</li>`);
+  steps.forEach((w,i)=>{if(!w.a.trim())return;const isRoot=i===r;
+    items.push(`<li class="arrow" aria-hidden="true">↓ why?</li><li class="${isRoot?'root':''}">${esc(w.a.trim())}<span class="tag${w.ev?' ok':''}">${w.ev?'checked':'guess'}</span>${isRoot?'<span class="sr"> (root cause)</span>':''}</li>`);});
+  $('chain').innerHTML=items.join('')||'<li>Your chain of whys will appear here.</li>';
+  // Read it back from the root up: each "so" should make sense
+  const filled=steps.filter(w=>w.a.trim()).map(w=>w.a.trim());
+  if(filled.length&&st.problem.trim()){
+    const up=[...filled].reverse().concat(st.problem.trim());
+    $('readbackBox').innerHTML=`<div class="readback"><b>Read it back, from the bottom up.</b> Each "so" should sound right. If one doesn't, that link is weak.<ol style="margin:6px 0 0;padding-left:20px">${up.slice(0,-1).map((a,i)=>`<li>${esc(cut(a,90).replace(/[.!]$/,''))}, <b>so</b> ${esc(lower(cut(up[i+1],90)))}</li>`).join('')}</ol></div>`;
+  }else $('readbackBox').innerHTML='';
+}
+function renderAll(){
+  if(document.activeElement!==$('prob'))$('prob').value=st.problem;
+  $('probHint').textContent=probHint(st.problem);
+  renderWhys();renderChecks();renderResult();renderFish();
+}
+$('prob').oninput=e=>{st.problem=e.target.value;save();$('probHint').textContent=probHint(st.problem);if($('q0'))$('q0').innerHTML=question(0);renderResult();};
+$('clear').onclick=e=>{const b=e.target;
+  if(!b.dataset.go){b.dataset.go='1';b.textContent='Erase everything? Click again';setTimeout(()=>{if(b.dataset.go){delete b.dataset.go;b.textContent='Start over and erase it';}},5000);return;}
+  delete b.dataset.go;b.textContent='Start over and erase it';
+  try{localStorage.removeItem(KEY);}catch(_){}st=fromSample(SAMPLES['Blank']);renderAll();say('Erased. You have a blank page.');$('prob').focus();};
+
+// ----- Downloads -----
+function fileName(ext){return ((st.problem||'5-whys').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'5-whys')+'.'+ext;}
+function download(href,name){const a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove();}
+$('txt').onclick=()=>{
+  const r=lastIdx(),L=[`Problem: ${st.problem.trim()||'(not described yet)'}`,'',$('takeaway').textContent,''];
+  st.whys.slice(0,r+1).forEach((w,i)=>{if(w.a.trim())L.push(`Why ${i+1}: ${w.a.trim()}  [${w.ev?'checked':'guess'}]${i===r?'  <- root cause':''}`);});
+  L.push('');CHECKS.forEach(([k,q])=>L.push(`${q}  ${({yes:'Yes',no:'No',unsure:'Not sure'})[st.checks[k]]||'(not answered)'}`));
+  const url=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/plain;charset=utf-8'}));
+  download(url,fileName('txt'));setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+// Draw the chain onto a canvas, so it can go straight into a slide
+$('png').onclick=()=>{
+  const cs=getComputedStyle(document.documentElement),cv=n=>cs.getPropertyValue(n).trim();
+  const W=1600,pad=64,r=lastIdx(),c=document.createElement('canvas'),x=c.getContext('2d');
+  const wrapText=(t,font,maxW)=>{x.font=font;const out=[];let cur='';for(const w of String(t).split(/\s+/)){const n=cur?cur+' '+w:w;if(x.measureText(n).width>maxW&&cur){out.push(cur);cur=w;}else cur=n;}if(cur)out.push(cur);return out;};
+  const rows=[];
+  rows.push({lines:wrapText($('takeaway').textContent,'bold 44px system-ui,sans-serif',W-2*pad),font:'bold 44px system-ui,sans-serif',col:$('takeaway').classList.contains('flag')?cv('--blue'):cv('--ink'),lh:56,gap:28});
+  if(st.problem.trim())rows.push({lines:wrapText(st.problem.trim(),'bold 32px system-ui,sans-serif',W-2*pad-40),font:'bold 32px system-ui,sans-serif',col:cv('--ink'),lh:42,bar:cv('--ink3'),gap:10});
+  st.whys.slice(0,r+1).forEach((w,i)=>{if(!w.a.trim())return;const root=i===r;
+    rows.push({arrow:true});
+    rows.push({lines:wrapText(w.a.trim()+(w.ev?'  (checked)':'  (guess)'),(root?'bold ':'')+'30px system-ui,sans-serif',W-2*pad-40),font:(root?'bold ':'')+'30px system-ui,sans-serif',col:root?cv('--blue'):cv('--ink2'),lh:40,bar:root?cv('--blue'):cv('--ctx'),fill:root?cv('--blue-bg'):null,gap:10});});
+  let H=pad;rows.forEach(o=>{H+=o.arrow?40:o.lines.length*o.lh+16+(o.gap||0);});H+=pad;
+  c.width=W;c.height=H;x.fillStyle=cv('--bg');x.fillRect(0,0,W,H);
+  let y=pad;
+  rows.forEach(o=>{
+    if(o.arrow){x.fillStyle=cv('--ink3');x.font='24px system-ui,sans-serif';x.fillText('↓ why?',pad+20,y+28);y+=40;return;}
+    const h=o.lines.length*o.lh+16;
+    if(o.fill){x.fillStyle=o.fill;x.fillRect(pad,y,W-2*pad,h);}
+    if(o.bar){x.fillStyle=o.bar;x.fillRect(pad,y,6,h);}
+    x.fillStyle=o.col;x.font=o.font;o.lines.forEach((l,i)=>x.fillText(l,pad+(o.bar?26:0),y+o.lh*(i+1)-6));
+    y+=h+(o.gap||0);});
+  download(c.toDataURL('image/png'),fileName('png'));
+};
+
+renderAll();
+</script>
+</body>
+</html>
